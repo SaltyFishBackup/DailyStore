@@ -1,0 +1,12 @@
+{
+  "module.sina_news.name": "Sina News",
+  "module.sina_news.description": "Fetches breaking news and channel feeds from Sina News",
+  "module.sina_news.config.channel.desc": "News Channel",
+  "module.sina_news.config.channel.hint": "Select overall headlines or a specific channel",
+  "module.sina_news.config.max_items.desc": "Max Items",
+  "module.sina_news.config.max_items.hint": "Maximum number of articles to fetch",
+  "module.sina_news.config.proxy.desc": "Optional HTTP/HTTPS Proxy",
+  "module.sina_news.config.proxy.hint": "Leave empty for direct connection, e.g. http://127.0.0.1:7897",
+  "module.sina_news.task.fetch_news.name": "Fetch Sina News",
+  "module.sina_news.task.fetch_news.desc": "Collect latest news items from Sina News"
+}

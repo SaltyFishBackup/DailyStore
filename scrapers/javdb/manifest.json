@@ -1,0 +1,165 @@
+{
+  "id": "javdb",
+  "kind": "scraper",
+  "rating": "r18",
+  "runtime": "python",
+  "entry": "main.py",
+  "version": "0.1.0",
+  "author": "SaltyFish",
+  "tags": ["r18", "javdb", "av", "video"],
+  "configs": [
+    {
+      "key": "proxy",
+      "type": "string",
+      "default_value": "http://127.0.0.1:7897",
+      "sort_order": 1
+    },
+    {
+      "key": "category",
+      "type": "select",
+      "default_value": "daily_censored",
+      "options": [
+        "daily_censored",
+        "weekly_censored",
+        "monthly_censored",
+        "daily_uncensored",
+        "weekly_uncensored",
+        "monthly_uncensored",
+        "latest_censored",
+        "latest_uncensored",
+        "custom_url"
+      ],
+      "sort_order": 2
+    },
+    {
+      "key": "custom_url",
+      "type": "string",
+      "default_value": "",
+      "sort_order": 3
+    },
+    {
+      "key": "max_items",
+      "type": "int",
+      "default_value": "20",
+      "sort_order": 4
+    },
+    {
+      "key": "fetch_detail",
+      "type": "bool",
+      "default_value": "true",
+      "sort_order": 5
+    },
+    {
+      "key": "base_url",
+      "type": "string",
+      "default_value": "https://javdb.com",
+      "sort_order": 6
+    },
+    {
+      "key": "cookie",
+      "type": "password",
+      "secret": true,
+      "default_value": "",
+      "sort_order": 7
+    },
+    {
+      "key": "user_agent",
+      "type": "string",
+      "default_value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "sort_order": 8
+    }
+  ],
+  "tasks": [
+    {
+      "key": "fetch_movies",
+      "default_cron": "0 21 * * *",
+      "default_enabled": false
+    }
+  ],
+  "taxonomy": {
+    "name": "JavDB Metadata Taxonomy",
+    "name_i18n": {
+      "zh_CN": "JavDB 影片分类",
+      "en_US": "JavDB Metadata Taxonomy"
+    },
+    "description": "Keyword classification aligned with scraped JavDB categories and tags",
+    "description_i18n": {
+      "zh_CN": "与 JavDB 抓取标签直接对应的分类规则（无需 LLM 分析）",
+      "en_US": "Keyword classification aligned with scraped JavDB categories and tags"
+    },
+    "groups": [
+      {
+        "name": "Release Type",
+        "name_i18n": {
+          "zh_CN": "发行类型",
+          "en_US": "Release Type"
+        },
+        "selection_mode": "single",
+        "max_results": 1,
+        "tags": [
+          {
+            "name": "Censored",
+            "name_i18n": { "zh_CN": "有码", "en_US": "Censored" },
+            "priority": 10,
+            "keywords": ["有碼", "有码", "單體作品", "单体作品", "censored"],
+            "keywords_i18n": {
+              "zh_CN": ["有碼", "有码", "單體作品", "单体作品", "LTX破解"],
+              "en_US": ["censored", "有碼", "單體作品"]
+            }
+          },
+          {
+            "name": "Uncensored",
+            "name_i18n": { "zh_CN": "无码", "en_US": "Uncensored" },
+            "priority": 10,
+            "keywords": ["無碼", "无码", "破解", "uncensored"],
+            "keywords_i18n": {
+              "zh_CN": ["無碼", "无码", "無碼破解", "无码破解"],
+              "en_US": ["uncensored", "無碼"]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Content Tags",
+        "name_i18n": {
+          "zh_CN": "常见题材标签",
+          "en_US": "Content Tags"
+        },
+        "selection_mode": "limit",
+        "max_results": 4,
+        "tags": [
+          {
+            "name": "Solo Actress",
+            "name_i18n": { "zh_CN": "单体作品", "en_US": "Solo Actress" },
+            "priority": 10,
+            "keywords": ["單體作品", "单体作品", "單人作品"]
+          },
+          {
+            "name": "NTR / Cheating",
+            "name_i18n": { "zh_CN": "出轨与 NTR", "en_US": "NTR / Cheating" },
+            "priority": 9,
+            "keywords": ["NTR", "出軌", "出轨", "白天出軌", "人妻", "寢取"]
+          },
+          {
+            "name": "Uniform & Stockings",
+            "name_i18n": { "zh_CN": "制服与丝袜", "en_US": "Uniform & Stockings" },
+            "priority": 8,
+            "keywords": ["連褲襪", "连裤袜", "絲襪", "丝袜", "制服", "OL", "女上司", "水手服", "Cosplay"]
+          },
+          {
+            "name": "Subtitle Available",
+            "name_i18n": { "zh_CN": "中文字幕", "en_US": "Subtitle Available" },
+            "priority": 8,
+            "keywords": ["中文字幕", "字幕", "含磁鏈"]
+          },
+          {
+            "name": "High Definition",
+            "name_i18n": { "zh_CN": "高清 / VR", "en_US": "High Definition" },
+            "priority": 7,
+            "keywords": ["高清", "4K", "VR", "1080p"]
+          }
+        ]
+      }
+    ]
+  }
+}

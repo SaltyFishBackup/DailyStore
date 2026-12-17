@@ -1,0 +1,37 @@
+{
+  "id": "weibo_hot",
+  "kind": "scraper",
+  "rating": "normal",
+  "runtime": "python",
+  "entry": "main.py",
+  "version": "0.1.0",
+  "author": "SaltyFish",
+  "tags": ["hot", "weibo", "social", "cn"],
+  "configs": [
+    {
+      "key": "max_items",
+      "type": "int",
+      "default_value": "30",
+      "sort_order": 1
+    },
+    {
+      "key": "include_ads",
+      "type": "bool",
+      "default_value": "false",
+      "sort_order": 2
+    },
+    {
+      "key": "proxy",
+      "type": "string",
+      "default_value": "",
+      "sort_order": 3
+    }
+  ],
+  "tasks": [
+    {
+      "key": "fetch_hot",
+      "default_cron": "0 * * * *",
+      "default_enabled": false
+    }
+  ]
+}

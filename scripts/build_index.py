@@ -1,4 +1,4 @@
-"""Package UtopiaDaily extensions/themes and generate a v1 store.json index."""
+"""Package UtopiaDaily extensions/themes and generate FULL, R18, and NORMAL store indexes."""
 
 from __future__ import annotations
 
@@ -33,6 +33,12 @@ EXCLUDED_PARTS = {
 }
 EXCLUDED_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
 EXCLUDED_SUFFIXES = {".pyc", ".pyo"}
+
+STORE_VARIANTS = (
+    ("store_full.json", "DailyStore (Full)", "All third-party scrapers, push channels, and themes for UtopiaDaily", None),
+    ("store_normal.json", "DailyStore (Normal)", "All-ages third-party scrapers, push channels, and themes for UtopiaDaily", "normal"),
+    ("store_r18.json", "DailyStore (R18)", "R18 adult scrapers and themes for UtopiaDaily", "r18"),
+)
 
 
 def read_json(path: pathlib.Path) -> dict:
@@ -96,21 +102,31 @@ def collect_i18n(pkg_dir: pathlib.Path, manifest: dict, kind: str) -> tuple[str,
     return default_name, default_desc, name_i18n, desc_i18n
 
 
-def build_store(mode: str, repo: str, tag: str, branch: str) -> pathlib.Path:
-    """Build extension archives (if any packages exist) and write store.json."""
+def resolve_rating(manifest: dict) -> str:
+    """Return 'r18' if manifest marks adult/R18 content, otherwise 'normal'."""
+    rating = str(manifest.get("rating") or "").strip().lower()
+    if rating in ("r18", "nsfw", "adult", "18+"):
+        return "r18"
+    if manifest.get("nsfw") is True or manifest.get("r18") is True:
+        return "r18"
+    return "normal"
+
+
+def build_stores(mode: str, repo: str, tag: str, branch: str) -> list[pathlib.Path]:
+    """Build extension archives and write store_full.json, store_normal.json, and store_r18.json."""
     if mode == "release":
         pkg_out_dir = ROOT_DIR / "dist"
-        index_path = ROOT_DIR / "dist" / "store.json"
+        index_dir = ROOT_DIR / "dist"
         if tag == "latest":
             download_prefix = f"https://github.com/{repo}/releases/latest/download/"
         else:
             download_prefix = f"https://github.com/{repo}/releases/download/{tag}/"
     else:
         pkg_out_dir = ROOT_DIR / "packages"
-        index_path = ROOT_DIR / "store.json"
+        index_dir = ROOT_DIR
         download_prefix = f"https://raw.githubusercontent.com/{repo}/{branch}/packages/"
 
-    items: list[dict] = []
+    tagged_items: list[tuple[str, dict]] = []
     for default_kind, rel_root in SOURCES:
         base_dir = ROOT_DIR / rel_root
         if not base_dir.exists():
@@ -125,6 +141,7 @@ def build_store(mode: str, repo: str, tag: str, branch: str) -> pathlib.Path:
             pkg_id = manifest["id"]
             kind = manifest.get("kind") or default_kind
             version = manifest.get("version") or "0.1.0"
+            rating = resolve_rating(manifest)
 
             zip_name, sha256_hex = package_zip(pkg_dir, pkg_id, version, pkg_out_dir)
             name, description, name_i18n, desc_i18n = collect_i18n(pkg_dir, manifest, kind)
@@ -159,35 +176,48 @@ def build_store(mode: str, repo: str, tag: str, branch: str) -> pathlib.Path:
                     f"https://raw.githubusercontent.com/{repo}/{branch}/{rel_root}/{pkg_id}/{manifest['preview']}"
                 )
 
-            items.append(entry)
+            tagged_items.append((rating, entry))
 
-    index = {
-        "schema_version": 1,
-        "generated_at": datetime.datetime.now(datetime.timezone.utc)
+    generated_at = (
+        datetime.datetime.now(datetime.timezone.utc)
         .replace(microsecond=0)
         .isoformat()
-        .replace("+00:00", "Z"),
-        "repository": {
-            "name": repo.split("/")[-1],
-            "description": "Third-party scrapers, push channels, and themes for UtopiaDaily",
-            "homepage": f"https://github.com/{repo}",
-            "maintainer": DEFAULT_MAINTAINER,
-        },
-        "items": items,
-    }
+        .replace("+00:00", "Z")
+    )
 
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    index_path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return index_path
+    index_dir.mkdir(parents=True, exist_ok=True)
+    written: list[pathlib.Path] = []
+    for filename, repo_name, repo_desc, filter_rating in STORE_VARIANTS:
+        items = [
+            entry for rating, entry in tagged_items
+            if filter_rating is None or rating == filter_rating
+        ]
+        index = {
+            "schema_version": 1,
+            "generated_at": generated_at,
+            "repository": {
+                "name": repo_name,
+                "description": repo_desc,
+                "homepage": f"https://github.com/{repo}",
+                "maintainer": DEFAULT_MAINTAINER,
+            },
+            "items": items,
+        }
+        out_path = index_dir / filename
+        out_path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        written.append(out_path)
+        print(f"Generated {out_path} ({len(items)} items)")
+
+    return written
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build UtopiaDaily store archives and store.json.")
+    parser = argparse.ArgumentParser(description="Build UtopiaDaily store archives and FULL/R18/NORMAL indexes.")
     parser.add_argument(
         "--mode",
         choices=("release", "raw"),
         default="release",
-        help="Output target: 'release' writes to dist/, 'raw' writes to packages/ and ./store.json.",
+        help="Output target: 'release' writes to dist/, 'raw' writes to packages/ and repo root.",
     )
     parser.add_argument(
         "--repo",
@@ -210,8 +240,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     tag = args.tag if args.tag.startswith("v") else "latest"
-    index_path = build_store(mode=args.mode, repo=args.repo, tag=tag, branch=args.branch)
-    print(f"Generated {index_path}")
+    build_stores(mode=args.mode, repo=args.repo, tag=tag, branch=args.branch)
 
 
 if __name__ == "__main__":

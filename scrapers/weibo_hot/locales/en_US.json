@@ -1,0 +1,12 @@
+{
+  "module.weibo_hot.name": "Weibo Hot Search",
+  "module.weibo_hot.description": "Fetches trending topics, heat scores, and categories from Sina Weibo Hot Search",
+  "module.weibo_hot.config.max_items.desc": "Max Items",
+  "module.weibo_hot.config.max_items.hint": "Maximum number of trending topics to fetch",
+  "module.weibo_hot.config.include_ads.desc": "Include Promoted Items",
+  "module.weibo_hot.config.include_ads.hint": "Filter out sponsored/promoted hot-search entries when disabled",
+  "module.weibo_hot.config.proxy.desc": "Optional HTTP/HTTPS Proxy",
+  "module.weibo_hot.config.proxy.hint": "Leave empty for direct connection, e.g. http://127.0.0.1:7897",
+  "module.weibo_hot.task.fetch_hot.name": "Fetch Weibo Hot Search",
+  "module.weibo_hot.task.fetch_hot.desc": "Collect current Sina Weibo trending topics"
+}

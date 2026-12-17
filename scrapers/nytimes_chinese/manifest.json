@@ -1,0 +1,54 @@
+{
+  "id": "nytimes_chinese",
+  "kind": "scraper",
+  "rating": "normal",
+  "runtime": "python",
+  "entry": "main.py",
+  "version": "0.1.0",
+  "author": "SaltyFish",
+  "tags": ["news", "nytimes", "world", "cn"],
+  "configs": [
+    {
+      "key": "section",
+      "type": "select",
+      "default_value": "all",
+      "options": [
+        "all",
+        "world",
+        "china",
+        "usa",
+        "business",
+        "technology",
+        "science",
+        "culture",
+        "opinion"
+      ],
+      "sort_order": 1
+    },
+    {
+      "key": "prefer_mobile_link",
+      "type": "bool",
+      "default_value": "true",
+      "sort_order": 2
+    },
+    {
+      "key": "max_items",
+      "type": "int",
+      "default_value": "25",
+      "sort_order": 3
+    },
+    {
+      "key": "proxy",
+      "type": "string",
+      "default_value": "",
+      "sort_order": 4
+    }
+  ],
+  "tasks": [
+    {
+      "key": "fetch_news",
+      "default_cron": "0 */2 * * *",
+      "default_enabled": false
+    }
+  ]
+}

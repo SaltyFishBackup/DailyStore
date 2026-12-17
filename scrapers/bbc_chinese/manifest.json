@@ -1,0 +1,31 @@
+{
+  "id": "bbc_chinese",
+  "kind": "scraper",
+  "rating": "normal",
+  "runtime": "python",
+  "entry": "main.py",
+  "version": "0.1.0",
+  "author": "SaltyFish",
+  "tags": ["news", "bbc", "world", "cn"],
+  "configs": [
+    {
+      "key": "max_items",
+      "type": "int",
+      "default_value": "25",
+      "sort_order": 1
+    },
+    {
+      "key": "proxy",
+      "type": "string",
+      "default_value": "",
+      "sort_order": 2
+    }
+  ],
+  "tasks": [
+    {
+      "key": "fetch_news",
+      "default_cron": "0 */2 * * *",
+      "default_enabled": false
+    }
+  ]
+}

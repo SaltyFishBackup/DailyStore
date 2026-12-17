@@ -1,0 +1,22 @@
+{
+  "module.hanime1.name": "Hanime1.me Scraper",
+  "module.hanime1.description": "Fetches Hanime1.me releases, tags, studio info, and descriptions via proxy (with optional Cloudflare Cookie)",
+  "module.hanime1.config.proxy.desc": "HTTP/HTTPS Proxy URL",
+  "module.hanime1.config.proxy.hint": "e.g. http://127.0.0.1:7897 (leave empty for direct connection)",
+  "module.hanime1.config.genre.desc": "Genre Filter",
+  "module.hanime1.config.genre.hint": "Filter by site genre or select 'all'",
+  "module.hanime1.config.sort.desc": "Sort Order",
+  "module.hanime1.config.sort.hint": "latest, upload, daily, weekly, monthly, or views",
+  "module.hanime1.config.query.desc": "Search Query",
+  "module.hanime1.config.query.hint": "Optional search keyword filter",
+  "module.hanime1.config.max_items.desc": "Max Items",
+  "module.hanime1.config.max_items.hint": "Maximum number of videos to fetch per run",
+  "module.hanime1.config.fetch_detail.desc": "Fetch Video Details & Tags",
+  "module.hanime1.config.fetch_detail.hint": "Visit each watch page to collect full title, tags, artist/studio, description, and date",
+  "module.hanime1.config.cookie.desc": "Cloudflare / Session Cookie",
+  "module.hanime1.config.cookie.hint": "If Cloudflare blocks requests, supply a browser Cookie (including cf_clearance) matching User-Agent",
+  "module.hanime1.config.user_agent.desc": "User-Agent",
+  "module.hanime1.config.user_agent.hint": "Must match the browser used if supplying cf_clearance Cookie",
+  "module.hanime1.task.fetch_videos.name": "Fetch Hanime1 Videos",
+  "module.hanime1.task.fetch_videos.desc": "Collect video entries with scraped tags and metadata"
+}

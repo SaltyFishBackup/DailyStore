@@ -1,0 +1,12 @@
+{
+  "module.sina_news.name": "新浪新闻",
+  "module.sina_news.description": "抓取新浪新闻滚动要闻、国内、国际、财经、科技等频道最新资讯",
+  "module.sina_news.config.channel.desc": "新闻频道",
+  "module.sina_news.config.channel.hint": "选择全部要闻或指定国内、国际、社会、财经、科技等频道",
+  "module.sina_news.config.max_items.desc": "最大抓取条数",
+  "module.sina_news.config.max_items.hint": "单次抓取的新闻数量上限",
+  "module.sina_news.config.proxy.desc": "可选 HTTP/HTTPS 代理",
+  "module.sina_news.config.proxy.hint": "留空则直连，或填写如 http://127.0.0.1:7897",
+  "module.sina_news.task.fetch_news.name": "抓取新浪新闻",
+  "module.sina_news.task.fetch_news.desc": "从新浪新闻滚动接口拉取最新报道"
+}

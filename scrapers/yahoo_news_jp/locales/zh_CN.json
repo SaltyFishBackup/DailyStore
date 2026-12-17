@@ -1,0 +1,12 @@
+{
+  "module.yahoo_news_jp.name": "Yahoo!ニュース（雅虎日本新闻）",
+  "module.yahoo_news_jp.description": "抓取雅虎日本新闻（news.yahoo.co.jp）主要トピックス与各频道最新报道",
+  "module.yahoo_news_jp.config.category.desc": "新闻频道",
+  "module.yahoo_news_jp.config.category.hint": "top-picks 为主要头条，all 会聚合主要、国内、国际、经济、IT 等频道",
+  "module.yahoo_news_jp.config.max_items.desc": "最大抓取条数",
+  "module.yahoo_news_jp.config.max_items.hint": "单次抓取的新闻数量上限",
+  "module.yahoo_news_jp.config.proxy.desc": "可选 HTTP/HTTPS 代理",
+  "module.yahoo_news_jp.config.proxy.hint": "留空则直连，或填写如 http://127.0.0.1:7897",
+  "module.yahoo_news_jp.task.fetch_news.name": "抓取雅虎日本新闻",
+  "module.yahoo_news_jp.task.fetch_news.desc": "从 Yahoo!ニュース 官方 RSS 拉取最新トピックス"
+}

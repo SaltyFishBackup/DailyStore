@@ -1,0 +1,10 @@
+{
+  "module.toutiao_hot.name": "Toutiao Hot Board",
+  "module.toutiao_hot.description": "Fetches trending topics and heat scores from Toutiao Hot Board",
+  "module.toutiao_hot.config.max_items.desc": "Max Items",
+  "module.toutiao_hot.config.max_items.hint": "Maximum number of hot topics to fetch",
+  "module.toutiao_hot.config.proxy.desc": "Optional HTTP/HTTPS Proxy",
+  "module.toutiao_hot.config.proxy.hint": "Leave empty for direct connection, e.g. http://127.0.0.1:7897",
+  "module.toutiao_hot.task.fetch_hot.name": "Fetch Toutiao Hot Board",
+  "module.toutiao_hot.task.fetch_hot.desc": "Collect current Toutiao trending events"
+}

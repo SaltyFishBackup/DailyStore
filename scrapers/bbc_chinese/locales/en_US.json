@@ -1,0 +1,10 @@
+{
+  "module.bbc_chinese.name": "BBC News Chinese (Simplified)",
+  "module.bbc_chinese.description": "Fetches top stories and latest news from BBC News Chinese (Simplified)",
+  "module.bbc_chinese.config.max_items.desc": "Max Items",
+  "module.bbc_chinese.config.max_items.hint": "Maximum number of articles to fetch per run",
+  "module.bbc_chinese.config.proxy.desc": "Optional HTTP/HTTPS Proxy",
+  "module.bbc_chinese.config.proxy.hint": "Leave empty for direct connection, e.g. http://127.0.0.1:7897",
+  "module.bbc_chinese.task.fetch_news.name": "Fetch BBC Chinese News",
+  "module.bbc_chinese.task.fetch_news.desc": "Collect latest news from BBC Chinese Simplified homepage and RSS"
+}

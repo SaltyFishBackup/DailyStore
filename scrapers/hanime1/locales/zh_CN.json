@@ -1,0 +1,22 @@
+{
+  "module.hanime1.name": "Hanime1.me 动画抓取",
+  "module.hanime1.description": "抓取 Hanime1.me 里番、3D动画及视频标签与简介（支持代理与可选 Cloudflare Cookie）",
+  "module.hanime1.config.proxy.desc": "HTTP/HTTPS 代理地址",
+  "module.hanime1.config.proxy.hint": "例如 http://127.0.0.1:7897（留空则直连）",
+  "module.hanime1.config.genre.desc": "内容分类",
+  "module.hanime1.config.genre.hint": "按站点分类筛选（all 表示全部分类）",
+  "module.hanime1.config.sort.desc": "排序方式",
+  "module.hanime1.config.sort.hint": "latest=最新上市, upload=最新上传, daily/weekly/monthly=排行, views=观看次数",
+  "module.hanime1.config.query.desc": "搜索关键词",
+  "module.hanime1.config.query.hint": "可选关键词过滤，留空按分类与排序拉取",
+  "module.hanime1.config.max_items.desc": "最大抓取条目数",
+  "module.hanime1.config.max_items.hint": "单次任务最多抓取的视频数量",
+  "module.hanime1.config.fetch_detail.desc": "抓取视频详情与标签",
+  "module.hanime1.config.fetch_detail.hint": "访问播放页抓取完整标题、标签、制作方、简介与发布日期",
+  "module.hanime1.config.cookie.desc": "Cloudflare / 会话 Cookie",
+  "module.hanime1.config.cookie.hint": "若触发 Cloudflare 检查，可在浏览器通过验证后填入含 cf_clearance 的 Cookie，并配合对应 User-Agent",
+  "module.hanime1.config.user_agent.desc": "请求 User-Agent",
+  "module.hanime1.config.user_agent.hint": "需与 Cookie 浏览器环境保持一致",
+  "module.hanime1.task.fetch_videos.name": "抓取 Hanime1 视频列表",
+  "module.hanime1.task.fetch_videos.desc": "拉取所选分类与排序的视频元数据及标签"
+}

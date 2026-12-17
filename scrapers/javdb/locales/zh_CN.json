@@ -1,0 +1,22 @@
+{
+  "module.javdb.name": "JavDB 影片与标签抓取",
+  "module.javdb.description": "抓取 JavDB 排行榜、最新影片及详情页标签、演员、片商与番号信息（支持代理）",
+  "module.javdb.config.proxy.desc": "HTTP/HTTPS 代理地址",
+  "module.javdb.config.proxy.hint": "例如 http://127.0.0.1:7897（留空则直连或使用系统环境变量代理）",
+  "module.javdb.config.category.desc": "抓取榜单 / 分类",
+  "module.javdb.config.category.hint": "选择排行榜或最新列表；选择 custom_url 时使用下方自定义 URL",
+  "module.javdb.config.custom_url.desc": "自定义列表 URL",
+  "module.javdb.config.custom_url.hint": "当分类选择 custom_url 时生效，例如 https://javdb.com/tags?c7=28",
+  "module.javdb.config.max_items.desc": "最大抓取条目数",
+  "module.javdb.config.max_items.hint": "单次任务最多抓取的影片数量（建议 10-30）",
+  "module.javdb.config.fetch_detail.desc": "抓取详情页标签与演员",
+  "module.javdb.config.fetch_detail.hint": "开启后逐条访问详情页抓取完整类别标签、演员、片商与时长信息",
+  "module.javdb.config.base_url.desc": "JavDB 站点域名",
+  "module.javdb.config.base_url.hint": "默认 https://javdb.com，可替换为可用镜像域名",
+  "module.javdb.config.cookie.desc": "可选 Cookie",
+  "module.javdb.config.cookie.hint": "如需访问登录限定页面或过年龄确认时可填写 Cookie",
+  "module.javdb.config.user_agent.desc": "请求 User-Agent",
+  "module.javdb.config.user_agent.hint": "HTTP 请求使用的浏览器标识",
+  "module.javdb.task.fetch_movies.name": "抓取 JavDB 影片列表",
+  "module.javdb.task.fetch_movies.desc": "拉取所选榜单或列表的影片元数据及完整标签"
+}

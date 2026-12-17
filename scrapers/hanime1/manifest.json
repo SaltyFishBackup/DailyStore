@@ -1,0 +1,125 @@
+{
+  "id": "hanime1",
+  "kind": "scraper",
+  "rating": "r18",
+  "runtime": "python",
+  "entry": "main.py",
+  "version": "0.1.0",
+  "author": "SaltyFish",
+  "tags": ["r18", "hanime1", "anime", "video"],
+  "configs": [
+    {
+      "key": "proxy",
+      "type": "string",
+      "default_value": "http://127.0.0.1:7897",
+      "sort_order": 1
+    },
+    {
+      "key": "genre",
+      "type": "select",
+      "default_value": "裏番",
+      "options": [
+        "all",
+        "裏番",
+        "泡麵番",
+        "Motion Anime",
+        "3D動畫",
+        "同人作品",
+        "Cosplay"
+      ],
+      "sort_order": 2
+    },
+    {
+      "key": "sort",
+      "type": "select",
+      "default_value": "latest",
+      "options": [
+        "latest",
+        "upload",
+        "daily",
+        "weekly",
+        "monthly",
+        "views"
+      ],
+      "sort_order": 3
+    },
+    {
+      "key": "query",
+      "type": "string",
+      "default_value": "",
+      "sort_order": 4
+    },
+    {
+      "key": "max_items",
+      "type": "int",
+      "default_value": "20",
+      "sort_order": 5
+    },
+    {
+      "key": "fetch_detail",
+      "type": "bool",
+      "default_value": "true",
+      "sort_order": 6
+    },
+    {
+      "key": "cookie",
+      "type": "password",
+      "secret": true,
+      "default_value": "",
+      "sort_order": 7
+    },
+    {
+      "key": "user_agent",
+      "type": "string",
+      "default_value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "sort_order": 8
+    }
+  ],
+  "tasks": [
+    {
+      "key": "fetch_videos",
+      "default_cron": "0 21 * * *",
+      "default_enabled": false
+    }
+  ],
+  "taxonomy": {
+    "name": "Hanime1 Taxonomy",
+    "name_i18n": {
+      "zh_CN": "Hanime1 里番分类",
+      "en_US": "Hanime1 Taxonomy"
+    },
+    "description": "Classification aligned with Hanime1 genres and video tags",
+    "description_i18n": {
+      "zh_CN": "与 Hanime1 频道及视频标签对应的分类规则",
+      "en_US": "Classification aligned with Hanime1 genres and video tags"
+    },
+    "groups": [
+      {
+        "name": "Category",
+        "name_i18n": { "zh_CN": "作品类型", "en_US": "Category" },
+        "selection_mode": "single",
+        "max_results": 1,
+        "tags": [
+          {
+            "name": "Hentai Series",
+            "name_i18n": { "zh_CN": "里番", "en_US": "Hentai Series" },
+            "priority": 10,
+            "keywords": ["裏番", "里番", "中文字幕"]
+          },
+          {
+            "name": "3D / Motion",
+            "name_i18n": { "zh_CN": "3D / 动态作品", "en_US": "3D / Motion" },
+            "priority": 9,
+            "keywords": ["3D動畫", "3D", "Motion Anime", "MMD", "泡麵番"]
+          },
+          {
+            "name": "Doujin & Cosplay",
+            "name_i18n": { "zh_CN": "同人 / Cosplay", "en_US": "Doujin & Cosplay" },
+            "priority": 8,
+            "keywords": ["同人作品", "Cosplay", "同人"]
+          }
+        ]
+      }
+    ]
+  }
+}

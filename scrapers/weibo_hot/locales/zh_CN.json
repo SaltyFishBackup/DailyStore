@@ -1,0 +1,12 @@
+{
+  "module.weibo_hot.name": "新浪微博热搜",
+  "module.weibo_hot.description": "抓取微博实时热搜榜话题、热度值与分类标签",
+  "module.weibo_hot.config.max_items.desc": "最大抓取条数",
+  "module.weibo_hot.config.max_items.hint": "单次抓取的热搜条目上限（通常前 50 条）",
+  "module.weibo_hot.config.include_ads.desc": "包含推广词条",
+  "module.weibo_hot.config.include_ads.hint": "关闭后将自动过滤广告与商业推广热搜词条",
+  "module.weibo_hot.config.proxy.desc": "可选 HTTP/HTTPS 代理",
+  "module.weibo_hot.config.proxy.hint": "留空则直连，或填写如 http://127.0.0.1:7897",
+  "module.weibo_hot.task.fetch_hot.name": "抓取微博热搜榜",
+  "module.weibo_hot.task.fetch_hot.desc": "拉取当前微博实时热搜话题与热度排行"
+}

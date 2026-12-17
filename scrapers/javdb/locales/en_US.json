@@ -1,0 +1,22 @@
+{
+  "module.javdb.name": "JavDB Scraper",
+  "module.javdb.description": "Fetches JavDB rankings, latest releases, and full movie tags, actresses, and studio metadata via proxy",
+  "module.javdb.config.proxy.desc": "HTTP/HTTPS Proxy URL",
+  "module.javdb.config.proxy.hint": "e.g. http://127.0.0.1:7897 (leave empty for direct connection)",
+  "module.javdb.config.category.desc": "Feed Category",
+  "module.javdb.config.category.hint": "Ranking or latest release list; select custom_url to use the custom URL below",
+  "module.javdb.config.custom_url.desc": "Custom List URL",
+  "module.javdb.config.custom_url.hint": "Used when category is custom_url, e.g. https://javdb.com/tags?c7=28",
+  "module.javdb.config.max_items.desc": "Max Items",
+  "module.javdb.config.max_items.hint": "Maximum number of movies to fetch per run",
+  "module.javdb.config.fetch_detail.desc": "Fetch Detail Tags & Cast",
+  "module.javdb.config.fetch_detail.hint": "Visit each movie page to collect complete genres/tags, actresses, studio, and duration",
+  "module.javdb.config.base_url.desc": "JavDB Base URL",
+  "module.javdb.config.base_url.hint": "Default https://javdb.com; replace if using a mirror domain",
+  "module.javdb.config.cookie.desc": "Optional Cookie",
+  "module.javdb.config.cookie.hint": "Optional session cookie for gated pages",
+  "module.javdb.config.user_agent.desc": "User-Agent",
+  "module.javdb.config.user_agent.hint": "Browser User-Agent header sent with requests",
+  "module.javdb.task.fetch_movies.name": "Fetch JavDB Movies",
+  "module.javdb.task.fetch_movies.desc": "Collect movie entries with scraped tags, cast, and studio info"
+}

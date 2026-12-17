@@ -1,0 +1,49 @@
+{
+  "id": "yahoo_news_jp",
+  "kind": "scraper",
+  "rating": "normal",
+  "runtime": "python",
+  "entry": "main.py",
+  "version": "0.1.0",
+  "author": "SaltyFish",
+  "tags": ["news", "yahoo", "japan", "jp"],
+  "configs": [
+    {
+      "key": "category",
+      "type": "select",
+      "default_value": "top-picks",
+      "options": [
+        "top-picks",
+        "all",
+        "domestic",
+        "world",
+        "business",
+        "entertainment",
+        "sports",
+        "it",
+        "science",
+        "local"
+      ],
+      "sort_order": 1
+    },
+    {
+      "key": "max_items",
+      "type": "int",
+      "default_value": "25",
+      "sort_order": 2
+    },
+    {
+      "key": "proxy",
+      "type": "string",
+      "default_value": "",
+      "sort_order": 3
+    }
+  ],
+  "tasks": [
+    {
+      "key": "fetch_news",
+      "default_cron": "0 */2 * * *",
+      "default_enabled": false
+    }
+  ]
+}

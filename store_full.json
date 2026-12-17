@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-17T05:39:49Z",
+  "repository": {
+    "name": "DailyStore (Full)",
+    "description": "All third-party scrapers, push channels, and themes for UtopiaDaily",
+    "homepage": "https://github.com/SaltyFishBackup/DailyStore",
+    "maintainer": "SaltyFish"
+  },
+  "items": [
+    {
+      "id": "bbc_chinese",
+      "kind": "scraper",
+      "name": "BBC News Chinese (Simplified)",
+      "description": "Fetches top stories and latest news from BBC News Chinese (Simplified)",
+      "version": "0.1.0",
+      "author": "SaltyFish",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/bbc_chinese-0.1.0.zip",
+      "sha256": "fa48198d2f083ceeccba66e96227701c32011e4f29e37c2a15d75c142867ec86",
+      "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/bbc_chinese",
+      "name_i18n": {
+        "en_US": "BBC News Chinese (Simplified)",
+        "zh_CN": "BBC 中文网"
+      },
+      "description_i18n": {
+        "en_US": "Fetches top stories and latest news from BBC News Chinese (Simplified)",
+        "zh_CN": "抓取 BBC News 中文（简体）主页焦点与最新报道"
+      },
+      "runtime": "python",
+      "tags": [
+        "news",
+        "bbc",
+        "world",
+        "cn"
+      ]
+    },
+    {
+      "id": "hanime1",
+      "kind": "scraper",
+      "name": "Hanime1.me Scraper",
+      "description": "Fetches Hanime1.me releases, tags, studio info, and descriptions via proxy (with optional Cloudflare Cookie)",
+      "version": "0.1.0",
+      "author": "SaltyFish",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/hanime1-0.1.0.zip",
+      "sha256": "b8c9a0fc30853e8e3e4426f8a1d68767b9158e81f60ce65f86f6dd9175ae920a",
+      "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/hanime1",
+      "name_i18n": {
+        "en_US": "Hanime1.me Scraper",
+        "zh_CN": "Hanime1.me 动画抓取"
+      },
+      "description_i18n": {
+        "en_US": "Fetches Hanime1.me releases, tags, studio info, and descriptions via proxy (with optional Cloudflare Cookie)",
+        "zh_CN": "抓取 Hanime1.me 里番、3D动画及视频标签与简介（支持代理与可选 Cloudflare Cookie）"
+      },
+      "runtime": "python",
+      "has_taxonomy": true,
+      "tags": [
+        "r18",
+        "hanime1",
+        "anime",
+        "video"
+      ]
+    },
+    {
+      "id": "javdb",
+      "kind": "scraper",
+      "name": "JavDB Scraper",
+      "description": "Fetches JavDB rankings, latest releases, and full movie tags, actresses, and studio metadata via proxy",
+      "version": "0.1.0",
+      "author": "SaltyFish",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/javdb-0.1.0.zip",
+      "sha256": "d2eacbb520aab8515a774a01ae93eb47313bc6b7f0d3e3c05e799510cea07cf0",
+      "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/javdb",
+      "name_i18n": {
+        "en_US": "JavDB Scraper",
+        "zh_CN": "JavDB 影片与标签抓取"
+      },
+      "description_i18n": {
+        "en_US": "Fetches JavDB rankings, latest releases, and full movie tags, actresses, and studio metadata via proxy",
+        "zh_CN": "抓取 JavDB 排行榜、最新影片及详情页标签、演员、片商与番号信息（支持代理）"
+      },
+      "runtime": "python",
+      "has_taxonomy": true,
+      "tags": [
+        "r18",
+        "javdb",
+        "av",
+        "video"
+      ]
+    },
+    {
+      "id": "netease_news",
+      "kind": "scraper",
+      "name": "NetEase News (163)",
+      "description": "Fetches headlines and channel articles from NetEase News (163.com)",
+      "version": "0.1.0",
+      "author": "SaltyFish",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/netease_news-0.1.0.zip",
+      "sha256": "dba518abf76b084be169ff832164be6575a5191e127266a407db3a79960bfb05",
+      "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/netease_news",
+      "name_i18n": {
+        "en_US": "NetEase News (163)",
+        "zh_CN": "网易新闻"
+      },
+      "description_i18n": {
+        "en_US": "Fetches headlines and channel articles from NetEase News (163.com)",
+        "zh_CN": "抓取网易新闻头条要闻、财经、科技、军事、体育与娱乐频道资讯"
+      },
+      "runtime": "python",
+      "tags": [
+        "news",
+        "netease",
+        "163",
+        "cn"
+      ]
+    },
+    {
+      "id": "nytimes_chinese",
+      "kind": "scraper",
+      "name": "The New York Times Chinese",
+      "description": "Fetches news articles and opinion pieces from The New York Times Chinese",
+      "version": "0.1.0",
+      "author": "SaltyFish",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/nytimes_chinese-0.1.0.zip",
+      "sha256": "51f8aa80079eb50db4f68967900db69e0bc9c61187493b5c26f43cce505aec0e",
+      "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/nytimes_chinese",
+      "name_i18n": {
+        "en_US": "The New York Times Chinese",
+        "zh_CN": "纽约时报中文网"
+      },
+      "description_i18n": {
+        "en_US": "Fetches news articles and opinion pieces from The New York Times Chinese",
+        "zh_CN": "抓取纽约时报中文网（m.cn.nytimes.com / RSS）新闻报道与评论"
+      },
+      "runtime": "python",
+      "tags": [
+        "news",
+        "nytimes",
+        "world",
+        "cn"
+      ]
+    },
+    {
+      "id": "sina_news",
+      "kind": "scraper",
+      "name": "Sina News",
+      "description": "Fetches breaking news and channel feeds from Sina News",
+      "version": "0.1.0",
+      "author": "SaltyFish",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/sina_news-0.1.0.zip",
+      "sha256": "f6778f73f23a2f4d49393b4edb4ecf3dd0b40ff5b592553621ed4310eaf319f5",
+      "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/sina_news",
+      "name_i18n": {
+        "en_US": "Sina News",
+        "zh_CN": "新浪新闻"
+      },
+      "description_i18n": {
+        "en_US": "Fetches breaking news and channel feeds from Sina News",
+        "zh_CN": "抓取新浪新闻滚动要闻、国内、国际、财经、科技等频道最新资讯"
+      },
+      "runtime": "python",
+      "tags": [
+        "news",
+        "sina",
+        "cn"
+      ]
+    },
+    {
+      "id": "toutiao_hot",
+      "kind": "scraper",
+      "name": "Toutiao Hot Board",
+      "description": "Fetches trending topics and heat scores from Toutiao Hot Board",
+      "version": "0.1.0",
+      "author": "SaltyFish",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/toutiao_hot-0.1.0.zip",
+      "sha256": "db19df390fe6001ba252ee3b45c98036c1f8be6e2b5cec9e577d9516d600eef2",
+      "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/toutiao_hot",
+      "name_i18n": {
+        "en_US": "Toutiao Hot Board",
+        "zh_CN": "今日头条热榜"
+      },
+      "description_i18n": {
+        "en_US": "Fetches trending topics and heat scores from Toutiao Hot Board",
+        "zh_CN": "抓取今日头条热榜实时热点事件、热度值与封面图"
+      },
+      "runtime": "python",
+      "tags": [
+        "hot",
+        "toutiao",
+        "news",
+        "cn"
+      ]
+    },
+    {
+      "id": "weibo_hot",
+      "kind": "scraper",
+      "name": "Weibo Hot Search",
+      "description": "Fetches trending topics, heat scores, and categories from Sina Weibo Hot Search",
+      "version": "0.1.0",
+      "author": "SaltyFish",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/weibo_hot-0.1.0.zip",
+      "sha256": "cff55c4fe39dffdd5b55c962f045905886ba0202b978f4122759f7c3947dbe8f",
+      "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/weibo_hot",
+      "name_i18n": {
+        "en_US": "Weibo Hot Search",
+        "zh_CN": "新浪微博热搜"
+      },
+      "description_i18n": {
+        "en_US": "Fetches trending topics, heat scores, and categories from Sina Weibo Hot Search",
+        "zh_CN": "抓取微博实时热搜榜话题、热度值与分类标签"
+      },
+      "runtime": "python",
+      "tags": [
+        "hot",
+        "weibo",
+        "social",
+        "cn"
+      ]
+    },
+    {
+      "id": "yahoo_news_jp",
+      "kind": "scraper",
+      "name": "Yahoo! News Japan",
+      "description": "Fetches top picks and category news feeds from Yahoo! News Japan (news.yahoo.co.jp)",
+      "version": "0.1.0",
+      "author": "SaltyFish",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/yahoo_news_jp-0.1.0.zip",
+      "sha256": "7bacc61afcacb1f575935f092e29e09c044a7ff888113fee1e780b93f49c65df",
+      "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/yahoo_news_jp",
+      "name_i18n": {
+        "en_US": "Yahoo! News Japan",
+        "zh_CN": "Yahoo!ニュース（雅虎日本新闻）"
+      },
+      "description_i18n": {
+        "en_US": "Fetches top picks and category news feeds from Yahoo! News Japan (news.yahoo.co.jp)",
+        "zh_CN": "抓取雅虎日本新闻（news.yahoo.co.jp）主要トピックス与各频道最新报道"
+      },
+      "runtime": "python",
+      "tags": [
+        "news",
+        "yahoo",
+        "japan",
+        "jp"
+      ]
+    }
+  ]
+}

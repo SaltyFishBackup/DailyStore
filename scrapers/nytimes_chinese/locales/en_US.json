@@ -1,0 +1,14 @@
+{
+  "module.nytimes_chinese.name": "The New York Times Chinese",
+  "module.nytimes_chinese.description": "Fetches news articles and opinion pieces from The New York Times Chinese",
+  "module.nytimes_chinese.config.section.desc": "Section",
+  "module.nytimes_chinese.config.section.hint": "Fetch all sections or filter by topic",
+  "module.nytimes_chinese.config.prefer_mobile_link.desc": "Prefer Mobile Link",
+  "module.nytimes_chinese.config.prefer_mobile_link.hint": "Rewrite article links to https://m.cn.nytimes.com/",
+  "module.nytimes_chinese.config.max_items.desc": "Max Items",
+  "module.nytimes_chinese.config.max_items.hint": "Maximum number of articles to fetch per run",
+  "module.nytimes_chinese.config.proxy.desc": "Optional HTTP/HTTPS Proxy",
+  "module.nytimes_chinese.config.proxy.hint": "Leave empty for direct connection, e.g. http://127.0.0.1:7897",
+  "module.nytimes_chinese.task.fetch_news.name": "Fetch NYT Chinese News",
+  "module.nytimes_chinese.task.fetch_news.desc": "Collect latest articles from NYT Chinese"
+}
