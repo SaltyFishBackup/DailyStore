@@ -3,8 +3,6 @@
   "module.toutiao_hot.description": "抓取今日头条热榜实时热点事件、热度值与封面图",
   "module.toutiao_hot.config.max_items.desc": "最大抓取条数",
   "module.toutiao_hot.config.max_items.hint": "单次抓取的热榜条目上限",
-  "module.toutiao_hot.config.proxy.desc": "可选 HTTP/HTTPS 代理",
-  "module.toutiao_hot.config.proxy.hint": "留空则直连，或填写如 http://127.0.0.1:7897",
   "module.toutiao_hot.task.fetch_hot.name": "抓取今日头条热榜",
   "module.toutiao_hot.task.fetch_hot.desc": "拉取今日头条实时热榜事件与热度排行"
 }

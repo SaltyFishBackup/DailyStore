@@ -34,15 +34,16 @@ CHANNEL_LIDS = {
 }
 
 
-def build_opener(proxy_url):
-    handlers = []
-    proxy_url = str(proxy_url or "").strip()
-    if proxy_url:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
-    return urllib.request.build_opener(*handlers)
+def as_list(val, default):
+    if isinstance(val, list):
+        items = [str(x).strip().lower() for x in val if str(x).strip()]
+        return items or list(default)
+    if isinstance(val, str) and val.strip():
+        return [s.strip().lower() for s in val.split(",") if s.strip()]
+    return list(default)
 
 
-def fetch_json(opener, url):
+def fetch_json(url):
     req = urllib.request.Request(
         url,
         headers={
@@ -52,7 +53,7 @@ def fetch_json(opener, url):
             "Accept-Encoding": "gzip, deflate",
         },
     )
-    with opener.open(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read(4 * 1024 * 1024)
         enc = (resp.headers.get("Content-Encoding") or "").lower()
         if "gzip" in enc:
@@ -74,31 +75,13 @@ def norm_url(raw):
     return u
 
 
-def run():
-    inp = json.load(sys.stdin)
-    task_id = str(inp.get("task_id") or "").strip()
-    cfg = inp.get("config") or {}
-    channel = str(cfg.get("channel") or "all").strip().lower()
-    proxy = str(cfg.get("proxy") or "").strip()
-    try:
-        max_items = max(1, min(100, int(str(cfg.get("max_items") or "25"))))
-    except ValueError:
-        max_items = 25
-
-    lid, ch_label = CHANNEL_LIDS.get(channel, CHANNEL_LIDS["all"])
-    url = f"https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid={lid}&k=&num={max_items}&page=1"
-    opener = build_opener(proxy)
-    res = fetch_json(opener, url)
+def fetch_channel(ch_key, per_limit):
+    lid, ch_label = CHANNEL_LIDS.get(ch_key, CHANNEL_LIDS["all"])
+    url = f"https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid={lid}&k=&num={per_limit}&page=1"
+    res = fetch_json(url)
     rows = (res.get("result") or {}).get("data") or []
-
-    if task_id == "test":
-        if not rows:
-            raise RuntimeError("新浪新闻接口未返回条目")
-        print(json.dumps({"status": "ok", "message": f"Sina News verified ({len(rows)} items)"}))
-        return
-
     out = []
-    for row in rows[:max_items]:
+    for row in rows:
         title = str(row.get("title") or row.get("stitle") or "").strip()
         link = norm_url(row.get("url") or row.get("wapurl") or "")
         if not title or not link:
@@ -157,6 +140,51 @@ def run():
         if img_url:
             entry["media"] = [{"type": "image", "url": img_url}]
         out.append(entry)
+    return out
+
+
+def merge_round_robin(lists, max_items):
+    merged = []
+    seen = set()
+    idx = 0
+    while len(merged) < max_items:
+        progressed = False
+        for lst in lists:
+            if idx < len(lst):
+                progressed = True
+                it = lst[idx]
+                fp = it["fingerprint"]
+                if fp not in seen:
+                    seen.add(fp)
+                    merged.append(it)
+                    if len(merged) >= max_items:
+                        break
+        if not progressed:
+            break
+        idx += 1
+    return merged
+
+
+def run():
+    inp = json.load(sys.stdin)
+    task_id = str(inp.get("task_id") or "").strip()
+    cfg = inp.get("config") or {}
+    channels = [c for c in as_list(cfg.get("channel"), ["all"]) if c in CHANNEL_LIDS]
+    if not channels:
+        channels = ["all"]
+    try:
+        max_items = max(1, min(100, int(str(cfg.get("max_items") or "25"))))
+    except ValueError:
+        max_items = 25
+
+    per_ch = [fetch_channel(ch, max_items) for ch in channels]
+    out = merge_round_robin(per_ch, max_items)
+
+    if task_id == "test":
+        if not out:
+            raise RuntimeError("新浪新闻接口未返回条目")
+        print(json.dumps({"status": "ok", "message": f"Sina News verified ({len(out)} items)"}))
+        return
 
     print(json.dumps({"status": "ok", "data": out}, ensure_ascii=False))
 

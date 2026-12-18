@@ -4,7 +4,8 @@
   "rating": "normal",
   "runtime": "python",
   "entry": "main.py",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "min_core_version": "0.2.4",
   "author": "SaltyFish",
   "tags": ["hot", "toutiao", "news", "cn"],
   "configs": [
@@ -13,12 +14,6 @@
       "type": "int",
       "default_value": "30",
       "sort_order": 1
-    },
-    {
-      "key": "proxy",
-      "type": "string",
-      "default_value": "",
-      "sort_order": 2
     }
   ],
   "tasks": [

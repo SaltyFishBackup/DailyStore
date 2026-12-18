@@ -1,12 +1,19 @@
 {
   "module.yahoo_news_jp.name": "Yahoo! News Japan",
   "module.yahoo_news_jp.description": "Fetches top picks and category news feeds from Yahoo! News Japan (news.yahoo.co.jp)",
-  "module.yahoo_news_jp.config.category.desc": "News Category",
-  "module.yahoo_news_jp.config.category.hint": "Select a Yahoo! News topic feed or 'all' to aggregate major categories",
+  "module.yahoo_news_jp.config.category.desc": "News Categories",
+  "module.yahoo_news_jp.config.category.hint": "Select one or more Yahoo! News topic feeds (defaults to top-picks if empty)",
+  "module.yahoo_news_jp.config.category.option.top-picks": "Top Picks",
+  "module.yahoo_news_jp.config.category.option.domestic": "Domestic",
+  "module.yahoo_news_jp.config.category.option.world": "World",
+  "module.yahoo_news_jp.config.category.option.business": "Business",
+  "module.yahoo_news_jp.config.category.option.entertainment": "Entertainment",
+  "module.yahoo_news_jp.config.category.option.sports": "Sports",
+  "module.yahoo_news_jp.config.category.option.it": "IT",
+  "module.yahoo_news_jp.config.category.option.science": "Science",
+  "module.yahoo_news_jp.config.category.option.local": "Local",
   "module.yahoo_news_jp.config.max_items.desc": "Max Items",
   "module.yahoo_news_jp.config.max_items.hint": "Maximum number of news items to fetch per run",
-  "module.yahoo_news_jp.config.proxy.desc": "Optional HTTP/HTTPS Proxy",
-  "module.yahoo_news_jp.config.proxy.hint": "Leave empty for direct connection, e.g. http://127.0.0.1:7897",
   "module.yahoo_news_jp.task.fetch_news.name": "Fetch Yahoo! News Japan",
   "module.yahoo_news_jp.task.fetch_news.desc": "Collect latest topics from Yahoo! News Japan"
 }

@@ -4,14 +4,15 @@
   "rating": "normal",
   "runtime": "python",
   "entry": "main.py",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "min_core_version": "0.2.4",
   "author": "SaltyFish",
   "tags": ["news", "netease", "163", "cn"],
   "configs": [
     {
       "key": "channel",
-      "type": "select",
-      "default_value": "headline",
+      "type": "multiselect",
+      "default_items": ["headline"],
       "options": [
         "headline",
         "finance",
@@ -27,12 +28,6 @@
       "type": "int",
       "default_value": "25",
       "sort_order": 2
-    },
-    {
-      "key": "proxy",
-      "type": "string",
-      "default_value": "",
-      "sort_order": 3
     }
   ],
   "tasks": [

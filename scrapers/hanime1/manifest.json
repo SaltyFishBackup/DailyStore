@@ -4,22 +4,16 @@
   "rating": "r18",
   "runtime": "python",
   "entry": "main.py",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "min_core_version": "0.2.4",
   "author": "SaltyFish",
   "tags": ["r18", "hanime1", "anime", "video"],
   "configs": [
     {
-      "key": "proxy",
-      "type": "string",
-      "default_value": "http://127.0.0.1:7897",
-      "sort_order": 1
-    },
-    {
       "key": "genre",
-      "type": "select",
-      "default_value": "裏番",
+      "type": "multiselect",
+      "default_items": ["裏番"],
       "options": [
-        "all",
         "裏番",
         "泡麵番",
         "Motion Anime",
@@ -27,7 +21,7 @@
         "同人作品",
         "Cosplay"
       ],
-      "sort_order": 2
+      "sort_order": 1
     },
     {
       "key": "sort",
@@ -41,38 +35,38 @@
         "monthly",
         "views"
       ],
-      "sort_order": 3
+      "sort_order": 2
     },
     {
       "key": "query",
       "type": "string",
       "default_value": "",
-      "sort_order": 4
+      "sort_order": 3
     },
     {
       "key": "max_items",
       "type": "int",
       "default_value": "20",
-      "sort_order": 5
+      "sort_order": 4
     },
     {
       "key": "fetch_detail",
       "type": "bool",
       "default_value": "true",
-      "sort_order": 6
+      "sort_order": 5
     },
     {
       "key": "cookie",
       "type": "password",
       "secret": true,
       "default_value": "",
-      "sort_order": 7
+      "sort_order": 6
     },
     {
       "key": "user_agent",
       "type": "string",
       "default_value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-      "sort_order": 8
+      "sort_order": 7
     }
   ],
   "tasks": [

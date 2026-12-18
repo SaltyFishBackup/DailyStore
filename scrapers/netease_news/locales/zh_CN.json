@@ -2,11 +2,15 @@
   "module.netease_news.name": "网易新闻",
   "module.netease_news.description": "抓取网易新闻头条要闻、财经、科技、军事、体育与娱乐频道资讯",
   "module.netease_news.config.channel.desc": "新闻频道",
-  "module.netease_news.config.channel.hint": "选择头条要闻或财经、科技、军事、体育、娱乐频道",
+  "module.netease_news.config.channel.hint": "支持多选头条要闻及财经、科技、军事、体育、娱乐频道",
+  "module.netease_news.config.channel.option.headline": "头条要闻",
+  "module.netease_news.config.channel.option.finance": "财经",
+  "module.netease_news.config.channel.option.tech": "科技",
+  "module.netease_news.config.channel.option.military": "军事",
+  "module.netease_news.config.channel.option.sports": "体育",
+  "module.netease_news.config.channel.option.ent": "娱乐",
   "module.netease_news.config.max_items.desc": "最大抓取条数",
   "module.netease_news.config.max_items.hint": "单次抓取的新闻数量上限",
-  "module.netease_news.config.proxy.desc": "可选 HTTP/HTTPS 代理",
-  "module.netease_news.config.proxy.hint": "留空则直连，或填写如 http://127.0.0.1:7897",
   "module.netease_news.task.fetch_news.name": "抓取网易新闻",
   "module.netease_news.task.fetch_news.desc": "从网易新闻接口拉取所选频道最新报道"
 }

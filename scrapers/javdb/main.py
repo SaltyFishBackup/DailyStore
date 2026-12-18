@@ -23,7 +23,6 @@ DEFAULT_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-DEFAULT_PROXY = "http://127.0.0.1:7897"
 DEFAULT_BASE = "https://javdb.com"
 
 CATEGORY_PATHS = {
@@ -57,18 +56,19 @@ def as_bool(val, default=True):
     return str(val).strip().lower() in ("true", "1", "yes", "on")
 
 
+def as_list(val, default):
+    if isinstance(val, list):
+        items = [str(x).strip() for x in val if str(x).strip()]
+        return items or list(default)
+    if isinstance(val, str) and val.strip():
+        return [s.strip() for s in val.split(",") if s.strip()]
+    return list(default)
+
+
 def clean_text(raw):
     if not raw:
         return ""
     return SPACE_RE.sub(" ", html.unescape(TAG_RE.sub(" ", raw))).strip()
-
-
-def build_opener(proxy_url):
-    handlers = []
-    proxy_url = str(proxy_url or "").strip()
-    if proxy_url:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
-    return urllib.request.build_opener(*handlers)
 
 
 def decode_body(raw_bytes, encoding):
@@ -83,7 +83,7 @@ def decode_body(raw_bytes, encoding):
     return raw_bytes.decode("utf-8", errors="replace")
 
 
-def fetch_html(opener, url, ua, cookie=""):
+def fetch_html(url, ua, cookie=""):
     headers = {
         "User-Agent": ua or DEFAULT_UA,
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -93,10 +93,10 @@ def fetch_html(opener, url, ua, cookie=""):
     }
     req = urllib.request.Request(url, headers=headers)
     try:
-        with opener.open(req, timeout=25) as resp:
+        with urllib.request.urlopen(req, timeout=25) as resp:
             text = decode_body(resp.read(8 * 1024 * 1024), resp.headers.get("Content-Encoding"))
             if "cf-turnstile" in text or "Just a moment..." in text:
-                raise RuntimeError("JavDB returned an anti-bot/Cloudflare challenge page; check proxy or provide Cookie/User-Agent.")
+                raise RuntimeError("JavDB returned an anti-bot/Cloudflare challenge page; check system proxy or provide Cookie/User-Agent.")
             return text
     except urllib.error.HTTPError as exc:
         raise RuntimeError(f"JavDB HTTP {exc.code} for {url}: {exc.reason}") from exc
@@ -277,14 +277,44 @@ def build_article_html(item, detail):
     return "".join(parts)
 
 
-def resolve_target_url(cfg):
+def resolve_target_urls(cfg):
     base_url = str(cfg.get("base_url") or DEFAULT_BASE).strip().rstrip("/")
-    category = str(cfg.get("category") or "daily_censored").strip()
+    categories = as_list(cfg.get("category"), ["daily_censored"])
     custom_url = str(cfg.get("custom_url") or "").strip()
-    if category == "custom_url" and custom_url:
-        return custom_url, base_url
-    rel = CATEGORY_PATHS.get(category, CATEGORY_PATHS["daily_censored"])
-    return base_url + rel, base_url
+
+    urls = []
+    for cat in categories:
+        if cat == "custom_url":
+            if custom_url:
+                urls.append(custom_url)
+        elif cat in CATEGORY_PATHS:
+            urls.append(base_url + CATEGORY_PATHS[cat])
+
+    if not urls:
+        urls.append(base_url + CATEGORY_PATHS["daily_censored"])
+    return urls, base_url
+
+
+def merge_round_robin(lists, max_items):
+    merged = []
+    seen = set()
+    idx = 0
+    while len(merged) < max_items:
+        progressed = False
+        for lst in lists:
+            if idx < len(lst):
+                progressed = True
+                it = lst[idx]
+                key = it.get("code") or it["url"]
+                if key not in seen:
+                    seen.add(key)
+                    merged.append(it)
+                    if len(merged) >= max_items:
+                        break
+        if not progressed:
+            break
+        idx += 1
+    return merged
 
 
 def run():
@@ -292,7 +322,6 @@ def run():
     task_id = str(inp.get("task_id") or "").strip()
     cfg = inp.get("config") or {}
 
-    proxy = str(cfg.get("proxy") if cfg.get("proxy") is not None else DEFAULT_PROXY).strip()
     ua = str(cfg.get("user_agent") or DEFAULT_UA).strip()
     cookie = str(cfg.get("cookie") or "").strip()
     fetch_detail = as_bool(cfg.get("fetch_detail"), True)
@@ -301,24 +330,26 @@ def run():
     except ValueError:
         max_items = 20
 
-    target_url, base_url = resolve_target_url(cfg)
-    opener = build_opener(proxy)
+    target_urls, base_url = resolve_target_urls(cfg)
+    per_list = []
+    for url in target_urls:
+        list_html = fetch_html(url, ua, cookie)
+        per_list.append(parse_list_items(list_html, base_url))
 
-    list_html = fetch_html(opener, target_url, ua, cookie)
-    items = parse_list_items(list_html, base_url)
+    items = merge_round_robin(per_list, max_items)
 
     if task_id == "test":
         if not items:
-            raise RuntimeError(f"Connected to {target_url}, but parsed 0 movie items.")
+            raise RuntimeError(f"Connected to {target_urls[0]}, but parsed 0 movie items.")
         print(json.dumps({"status": "ok", "message": f"JavDB verified ({len(items)} items visible)"}))
         return
 
     out = []
-    for item in items[:max_items]:
+    for item in items:
         detail = {}
         if fetch_detail:
             try:
-                detail_html = fetch_html(opener, item["url"], ua, cookie)
+                detail_html = fetch_html(item["url"], ua, cookie)
                 detail = parse_detail(detail_html)
             except Exception:
                 detail = {}

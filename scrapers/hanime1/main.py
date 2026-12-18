@@ -23,7 +23,6 @@ DEFAULT_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-DEFAULT_PROXY = "http://127.0.0.1:7897"
 BASE_URL = "https://hanime1.me"
 
 SORT_MAP = {
@@ -51,18 +50,18 @@ def as_bool(val, default=True):
     return str(val).strip().lower() in ("true", "1", "yes", "on")
 
 
+def as_list(val):
+    if isinstance(val, list):
+        return [str(x).strip() for x in val if str(x).strip() and str(x).strip() != "all"]
+    if isinstance(val, str) and val.strip() and val.strip() != "all":
+        return [s.strip() for s in val.split(",") if s.strip() and s.strip() != "all"]
+    return []
+
+
 def clean_text(raw):
     if not raw:
         return ""
     return SPACE_RE.sub(" ", html.unescape(TAG_RE.sub(" ", raw))).strip()
-
-
-def build_opener(proxy_url):
-    handlers = []
-    proxy_url = str(proxy_url or "").strip()
-    if proxy_url:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
-    return urllib.request.build_opener(*handlers)
 
 
 def decode_body(raw_bytes, encoding):
@@ -88,7 +87,7 @@ def is_cloudflare_challenge(text, status=200):
     return False
 
 
-def fetch_html(opener, url, ua, cookie=""):
+def fetch_html(url, ua, cookie=""):
     headers = {
         "User-Agent": ua or DEFAULT_UA,
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -100,12 +99,12 @@ def fetch_html(opener, url, ua, cookie=""):
         headers["Cookie"] = cookie
     req = urllib.request.Request(url, headers=headers)
     try:
-        with opener.open(req, timeout=25) as resp:
+        with urllib.request.urlopen(req, timeout=25) as resp:
             text = decode_body(resp.read(8 * 1024 * 1024), resp.headers.get("Content-Encoding"))
             if is_cloudflare_challenge(text, resp.status):
                 raise RuntimeError(
                     "Hanime1.me returned a Cloudflare verification page. "
-                    "Please check your proxy or provide valid Cookie (cf_clearance) and matching User-Agent."
+                    "Please check your system proxy or provide valid Cookie (cf_clearance) and matching User-Agent."
                 )
             return text
     except urllib.error.HTTPError as exc:
@@ -117,12 +116,12 @@ def fetch_html(opener, url, ua, cookie=""):
         if is_cloudflare_challenge(body, exc.code) or exc.code in (403, 503):
             raise RuntimeError(
                 f"Hanime1.me blocked request (HTTP {exc.code}, possible Cloudflare check). "
-                "Check proxy or configure a valid browser Cookie (cf_clearance) and matching User-Agent."
+                "Check system proxy or configure a valid browser Cookie (cf_clearance) and matching User-Agent."
             ) from exc
         raise RuntimeError(f"Hanime1.me HTTP {exc.code} for {url}: {exc.reason}") from exc
 
 
-def parse_search_cards(page_html):
+def parse_search_cards(page_html, genre_label=""):
     items = []
     seen_ids = set()
     for match in CARD_RE.finditer(page_html):
@@ -146,6 +145,7 @@ def parse_search_cards(page_html):
             "url": watch_url,
             "title": title,
             "cover": cover,
+            "genre": genre_label,
         })
     return items
 
@@ -186,7 +186,6 @@ def parse_watch_detail(watch_html):
 
     seen_tags = set()
     for tag_block in re.findall(r'<div class="single-video-tag"[^>]*>(.*?)</div>', watch_html, re.S):
-        # Strip trailing count span like (12)
         tag_text = re.sub(r"<span[^>]*>.*?</span>", "", tag_block, flags=re.S)
         tag_name = clean_text(tag_text)
         if tag_name and tag_name not in seen_tags:
@@ -208,10 +207,11 @@ def parse_published_at(date_str):
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
-def build_article_html(item, detail, genre):
+def build_article_html(item, detail):
     title = detail.get("title") or item["title"]
     cover = detail.get("cover") or item.get("cover") or ""
     tags = detail.get("tags") or []
+    genre = item.get("genre") or ""
     artist = detail.get("artist") or ""
     date = detail.get("date") or ""
     views = detail.get("views") or ""
@@ -234,7 +234,7 @@ def build_article_html(item, detail, genre):
         parts.append(f'<p><strong>标签：</strong>{badges}</p>')
 
     meta = []
-    if genre and genre != "all":
+    if genre:
         meta.append(f"分类：{genre}")
     if artist:
         meta.append(f"社团/作者：{artist}")
@@ -257,15 +257,12 @@ def build_article_html(item, detail, genre):
     return "".join(parts)
 
 
-def build_search_url(cfg):
+def build_search_url(genre, sort_key, query):
     params = {}
-    genre = str(cfg.get("genre") or "裏番").strip()
-    if genre and genre != "all":
+    if genre:
         params["genre"] = genre
-    sort_key = str(cfg.get("sort") or "latest").strip().lower()
     if sort_key in SORT_MAP:
         params["sort"] = SORT_MAP[sort_key]
-    query = str(cfg.get("query") or "").strip()
     if query:
         params["query"] = query
     if not params:
@@ -273,38 +270,64 @@ def build_search_url(cfg):
     return f"{BASE_URL}/search?{urllib.parse.urlencode(params)}"
 
 
+def merge_round_robin(lists, max_items):
+    merged = []
+    seen = set()
+    idx = 0
+    while len(merged) < max_items:
+        progressed = False
+        for lst in lists:
+            if idx < len(lst):
+                progressed = True
+                it = lst[idx]
+                if it["id"] not in seen:
+                    seen.add(it["id"])
+                    merged.append(it)
+                    if len(merged) >= max_items:
+                        break
+        if not progressed:
+            break
+        idx += 1
+    return merged
+
+
 def run():
     inp = json.load(sys.stdin)
     task_id = str(inp.get("task_id") or "").strip()
     cfg = inp.get("config") or {}
 
-    proxy = str(cfg.get("proxy") if cfg.get("proxy") is not None else DEFAULT_PROXY).strip()
     ua = str(cfg.get("user_agent") or DEFAULT_UA).strip()
     cookie = str(cfg.get("cookie") or "").strip()
-    genre = str(cfg.get("genre") or "裏番").strip()
+    genres = as_list(cfg.get("genre"))
+    sort_key = str(cfg.get("sort") or "latest").strip().lower()
+    query = str(cfg.get("query") or "").strip()
     fetch_detail = as_bool(cfg.get("fetch_detail"), True)
     try:
         max_items = max(1, int(str(cfg.get("max_items") or "20")))
     except ValueError:
         max_items = 20
 
-    opener = build_opener(proxy)
-    target_url = build_search_url(cfg)
-    search_html = fetch_html(opener, target_url, ua, cookie)
-    cards = parse_search_cards(search_html)
+    targets = genres if genres else [""]
+    per_genre = []
+    for g in targets:
+        target_url = build_search_url(g, sort_key, query)
+        search_html = fetch_html(target_url, ua, cookie)
+        per_genre.append(parse_search_cards(search_html, g))
+
+    cards = merge_round_robin(per_genre, max_items)
 
     if task_id == "test":
         if not cards:
-            raise RuntimeError(f"Connected to {target_url}, but parsed 0 video cards.")
+            raise RuntimeError("Connected to Hanime1.me, but parsed 0 video cards.")
         print(json.dumps({"status": "ok", "message": f"Hanime1.me verified ({len(cards)} videos visible)"}))
         return
 
     out = []
-    for item in cards[:max_items]:
+    for item in cards:
         detail = {}
         if fetch_detail:
             try:
-                watch_html = fetch_html(opener, item["url"], ua, cookie)
+                watch_html = fetch_html(item["url"], ua, cookie)
                 detail = parse_watch_detail(watch_html)
             except Exception:
                 detail = {}
@@ -329,7 +352,7 @@ def run():
         entry = {
             "title": title,
             "summary": summary[:400],
-            "content": build_article_html(item, detail, genre),
+            "content": build_article_html(item, detail),
             "content_type": "html",
             "render_type": "html",
             "source": "Hanime1.me",

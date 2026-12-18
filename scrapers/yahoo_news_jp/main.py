@@ -40,21 +40,21 @@ TAG_RE = re.compile(r"<[^>]+>")
 SPACE_RE = re.compile(r"\s+")
 
 
+def as_list(val):
+    if isinstance(val, list):
+        return [str(x).strip().lower() for x in val if str(x).strip()]
+    if isinstance(val, str) and val.strip():
+        return [s.strip().lower() for s in val.split(",") if s.strip()]
+    return []
+
+
 def strip_html(raw):
     if not raw:
         return ""
     return SPACE_RE.sub(" ", html.unescape(TAG_RE.sub(" ", raw))).strip()
 
 
-def build_opener(proxy_url):
-    handlers = []
-    proxy_url = str(proxy_url or "").strip()
-    if proxy_url:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
-    return urllib.request.build_opener(*handlers)
-
-
-def fetch_bytes(opener, url):
+def fetch_bytes(url):
     req = urllib.request.Request(
         url,
         headers={
@@ -64,7 +64,7 @@ def fetch_bytes(opener, url):
             "Accept-Encoding": "gzip, deflate",
         },
     )
-    with opener.open(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read(4 * 1024 * 1024)
         enc = (resp.headers.get("Content-Encoding") or "").lower()
         if "gzip" in enc:
@@ -90,9 +90,9 @@ def parse_rfc2822(raw):
         return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
-def fetch_category(opener, cat_key):
+def fetch_category(cat_key):
     url = f"https://news.yahoo.co.jp/rss/topics/{cat_key}.xml"
-    raw_xml = fetch_bytes(opener, url)
+    raw_xml = fetch_bytes(url)
     root = ET.fromstring(raw_xml)
     cat_label = CATEGORIES.get(cat_key, cat_key)
     out = []
@@ -139,38 +139,47 @@ def fetch_category(opener, cat_key):
     return out
 
 
+def merge_round_robin(lists, max_items):
+    merged = []
+    seen = set()
+    idx = 0
+    while len(merged) < max_items:
+        progressed = False
+        for lst in lists:
+            if idx < len(lst):
+                progressed = True
+                it = lst[idx]
+                fp = it["fingerprint"]
+                if fp not in seen:
+                    seen.add(fp)
+                    merged.append(it)
+                    if len(merged) >= max_items:
+                        break
+        if not progressed:
+            break
+        idx += 1
+    return merged
+
+
 def run():
     inp = json.load(sys.stdin)
     task_id = str(inp.get("task_id") or "").strip()
     cfg = inp.get("config") or {}
-    category = str(cfg.get("category") or "top-picks").strip().lower()
-    proxy = str(cfg.get("proxy") or "").strip()
+    selected = as_list(cfg.get("category"))
     try:
         max_items = max(1, int(str(cfg.get("max_items") or "25")))
     except ValueError:
         max_items = 25
 
-    opener = build_opener(proxy)
-    if category == "all":
+    if "all" in selected:
         target_cats = ["top-picks", "domestic", "world", "business", "it", "science", "entertainment", "sports"]
-    elif category in CATEGORIES:
-        target_cats = [category]
     else:
+        target_cats = [c for c in selected if c in CATEGORIES]
+    if not target_cats:
         target_cats = ["top-picks"]
 
-    seen = set()
-    out = []
-    for cat in target_cats:
-        for item in fetch_category(opener, cat):
-            fp = item["fingerprint"]
-            if fp in seen:
-                continue
-            seen.add(fp)
-            out.append(item)
-            if max_items > 0 and len(out) >= max_items:
-                break
-        if max_items > 0 and len(out) >= max_items:
-            break
+    per_cat = [fetch_category(cat) for cat in target_cats]
+    out = merge_round_robin(per_cat, max_items)
 
     if task_id == "test":
         if not out:

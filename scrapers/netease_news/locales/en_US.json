@@ -1,12 +1,16 @@
 {
   "module.netease_news.name": "NetEase News (163)",
   "module.netease_news.description": "Fetches headlines and channel articles from NetEase News (163.com)",
-  "module.netease_news.config.channel.desc": "News Channel",
-  "module.netease_news.config.channel.hint": "Select headline or topic channel",
+  "module.netease_news.config.channel.desc": "News Channels",
+  "module.netease_news.config.channel.hint": "Select one or more channels to collect",
+  "module.netease_news.config.channel.option.headline": "Headlines",
+  "module.netease_news.config.channel.option.finance": "Finance",
+  "module.netease_news.config.channel.option.tech": "Tech",
+  "module.netease_news.config.channel.option.military": "Military",
+  "module.netease_news.config.channel.option.sports": "Sports",
+  "module.netease_news.config.channel.option.ent": "Entertainment",
   "module.netease_news.config.max_items.desc": "Max Items",
   "module.netease_news.config.max_items.hint": "Maximum number of articles to fetch",
-  "module.netease_news.config.proxy.desc": "Optional HTTP/HTTPS Proxy",
-  "module.netease_news.config.proxy.hint": "Leave empty for direct connection, e.g. http://127.0.0.1:7897",
   "module.netease_news.task.fetch_news.name": "Fetch NetEase News",
   "module.netease_news.task.fetch_news.desc": "Collect latest news items from NetEase News"
 }

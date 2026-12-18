@@ -4,16 +4,25 @@
   "rating": "normal",
   "runtime": "python",
   "entry": "main.py",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "min_core_version": "0.2.4",
   "author": "SaltyFish",
   "tags": ["news", "nytimes", "world", "cn"],
   "configs": [
     {
       "key": "section",
-      "type": "select",
-      "default_value": "all",
+      "type": "multiselect",
+      "default_items": [
+        "world",
+        "china",
+        "usa",
+        "business",
+        "technology",
+        "science",
+        "culture",
+        "opinion"
+      ],
       "options": [
-        "all",
         "world",
         "china",
         "usa",
@@ -36,12 +45,6 @@
       "type": "int",
       "default_value": "25",
       "sort_order": 3
-    },
-    {
-      "key": "proxy",
-      "type": "string",
-      "default_value": "",
-      "sort_order": 4
     }
   ],
   "tasks": [

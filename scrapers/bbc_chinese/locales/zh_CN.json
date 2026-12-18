@@ -3,8 +3,6 @@
   "module.bbc_chinese.description": "抓取 BBC News 中文（简体）主页焦点与最新报道",
   "module.bbc_chinese.config.max_items.desc": "最大抓取条数",
   "module.bbc_chinese.config.max_items.hint": "单次抓取的新闻条目上限",
-  "module.bbc_chinese.config.proxy.desc": "可选 HTTP/HTTPS 代理",
-  "module.bbc_chinese.config.proxy.hint": "留空则直连，或填写如 http://127.0.0.1:7897",
   "module.bbc_chinese.task.fetch_news.name": "抓取 BBC 中文新闻",
   "module.bbc_chinese.task.fetch_news.desc": "从 BBC 中文简体主页与 RSS 拉取最新报道"
 }

@@ -36,15 +36,7 @@ def as_bool(val, default=False):
     return str(val).strip().lower() in ("true", "1", "yes", "on")
 
 
-def build_opener(proxy_url):
-    handlers = []
-    proxy_url = str(proxy_url or "").strip()
-    if proxy_url:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
-    return urllib.request.build_opener(*handlers)
-
-
-def fetch_json(opener, url):
+def fetch_json(url):
     req = urllib.request.Request(
         url,
         headers={
@@ -56,7 +48,7 @@ def fetch_json(opener, url):
             "X-Requested-With": "XMLHttpRequest",
         },
     )
-    with opener.open(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read(4 * 1024 * 1024)
         enc = (resp.headers.get("Content-Encoding") or "").lower()
         if "gzip" in enc:
@@ -128,8 +120,8 @@ def build_item(rank, word, hot_val, category, badge, onboard_ts, today_str):
     }
 
 
-def fetch_hot_band(opener, include_ads, max_items):
-    data = fetch_json(opener, HOT_BAND_URL)
+def fetch_hot_band(include_ads, max_items):
+    data = fetch_json(HOT_BAND_URL)
     band_list = (data.get("data") or {}).get("band_list") or []
     today_str = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d")
     out = []
@@ -158,8 +150,8 @@ def fetch_hot_band(opener, include_ads, max_items):
     return out
 
 
-def fetch_guest_fallback(opener, include_ads, max_items):
-    data = fetch_json(opener, GUEST_FALLBACK_URL)
+def fetch_guest_fallback(include_ads, max_items):
+    data = fetch_json(GUEST_FALLBACK_URL)
     cards = data.get("cards") or []
     today_str = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d")
     out = []
@@ -184,20 +176,18 @@ def run():
     task_id = str(inp.get("task_id") or "").strip()
     cfg = inp.get("config") or {}
     include_ads = as_bool(cfg.get("include_ads"), False)
-    proxy = str(cfg.get("proxy") or "").strip()
     try:
         max_items = max(1, int(str(cfg.get("max_items") or "30")))
     except ValueError:
         max_items = 30
 
-    opener = build_opener(proxy)
     items = []
     try:
-        items = fetch_hot_band(opener, include_ads, max_items)
+        items = fetch_hot_band(include_ads, max_items)
     except Exception:
         items = []
     if not items:
-        items = fetch_guest_fallback(opener, include_ads, max_items)
+        items = fetch_guest_fallback(include_ads, max_items)
 
     if task_id == "test":
         if not items:

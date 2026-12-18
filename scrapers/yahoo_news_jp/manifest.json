@@ -4,17 +4,17 @@
   "rating": "normal",
   "runtime": "python",
   "entry": "main.py",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "min_core_version": "0.2.4",
   "author": "SaltyFish",
   "tags": ["news", "yahoo", "japan", "jp"],
   "configs": [
     {
       "key": "category",
-      "type": "select",
-      "default_value": "top-picks",
+      "type": "multiselect",
+      "default_items": ["top-picks"],
       "options": [
         "top-picks",
-        "all",
         "domestic",
         "world",
         "business",
@@ -31,12 +31,6 @@
       "type": "int",
       "default_value": "25",
       "sort_order": 2
-    },
-    {
-      "key": "proxy",
-      "type": "string",
-      "default_value": "",
-      "sort_order": 3
     }
   ],
   "tasks": [

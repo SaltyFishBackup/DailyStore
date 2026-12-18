@@ -126,6 +126,10 @@ def build_stores(mode: str, repo: str, tag: str, branch: str) -> list[pathlib.Pa
         index_dir = ROOT_DIR
         download_prefix = f"https://raw.githubusercontent.com/{repo}/{branch}/packages/"
 
+    if pkg_out_dir.exists():
+        for old_zip in pkg_out_dir.glob("*.zip"):
+            old_zip.unlink()
+
     tagged_items: list[tuple[str, dict]] = []
     for default_kind, rel_root in SOURCES:
         base_dir = ROOT_DIR / rel_root

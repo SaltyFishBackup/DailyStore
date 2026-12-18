@@ -33,15 +33,16 @@ CHANNELS = {
 PC_YAOWEN_URL = "https://temp.163.com/special/00804KVA/cm_yaowen20200213.js"
 
 
-def build_opener(proxy_url):
-    handlers = []
-    proxy_url = str(proxy_url or "").strip()
-    if proxy_url:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
-    return urllib.request.build_opener(*handlers)
+def as_list(val, default):
+    if isinstance(val, list):
+        items = [str(x).strip().lower() for x in val if str(x).strip()]
+        return items or list(default)
+    if isinstance(val, str) and val.strip():
+        return [s.strip().lower() for s in val.split(",") if s.strip()]
+    return list(default)
 
 
-def fetch_raw(opener, url, referer="https://news.163.com/"):
+def fetch_raw(url, referer="https://news.163.com/"):
     req = urllib.request.Request(
         url,
         headers={
@@ -52,7 +53,7 @@ def fetch_raw(opener, url, referer="https://news.163.com/"):
             "Accept-Encoding": "gzip, deflate",
         },
     )
-    with opener.open(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read(4 * 1024 * 1024)
         enc = (resp.headers.get("Content-Encoding") or "").lower()
         if "gzip" in enc:
@@ -87,10 +88,10 @@ def parse_cn_time(raw):
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
-def fetch_3g_channel(opener, cid, ch_label, max_items):
+def fetch_3g_channel(cid, ch_label, max_items):
     count = max(10, min(40, max_items))
     url = f"https://3g.163.com/touch/reconstruct/article/list/{cid}/0-{count}.html"
-    txt = fetch_raw(opener, url, "https://3g.163.com/").decode("utf-8", errors="replace")
+    txt = fetch_raw(url, "https://3g.163.com/").decode("utf-8", errors="replace")
     start = txt.find("{")
     end = txt.rfind("}")
     if start < 0 or end <= start:
@@ -144,13 +145,11 @@ def fetch_3g_channel(opener, cid, ch_label, max_items):
         if img:
             entry["media"] = [{"type": "image", "url": img}]
         out.append(entry)
-        if len(out) >= max_items:
-            break
     return out
 
 
-def fetch_pc_fallback(opener, max_items):
-    txt = fetch_raw(opener, PC_YAOWEN_URL).decode("gb18030", errors="replace")
+def fetch_pc_fallback(max_items):
+    txt = fetch_raw(PC_YAOWEN_URL).decode("gb18030", errors="replace")
     start = txt.find("[")
     end = txt.rfind("]")
     if start < 0 or end <= start:
@@ -195,30 +194,57 @@ def fetch_pc_fallback(opener, max_items):
     return out
 
 
+def merge_round_robin(lists, max_items):
+    merged = []
+    seen = set()
+    idx = 0
+    while len(merged) < max_items:
+        progressed = False
+        for lst in lists:
+            if idx < len(lst):
+                progressed = True
+                it = lst[idx]
+                fp = it["fingerprint"]
+                if fp not in seen:
+                    seen.add(fp)
+                    merged.append(it)
+                    if len(merged) >= max_items:
+                        break
+        if not progressed:
+            break
+        idx += 1
+    return merged
+
+
 def run():
     inp = json.load(sys.stdin)
     task_id = str(inp.get("task_id") or "").strip()
     cfg = inp.get("config") or {}
-    channel = str(cfg.get("channel") or "headline").strip().lower()
-    proxy = str(cfg.get("proxy") or "").strip()
+    channels = [c for c in as_list(cfg.get("channel"), ["headline"]) if c in CHANNELS]
+    if not channels:
+        channels = ["headline"]
     try:
         max_items = max(1, int(str(cfg.get("max_items") or "25")))
     except ValueError:
         max_items = 25
 
-    cid, ch_label = CHANNELS.get(channel, CHANNELS["headline"])
-    opener = build_opener(proxy)
-    items = fetch_3g_channel(opener, cid, ch_label, max_items)
-    if not items and channel == "headline":
-        items = fetch_pc_fallback(opener, max_items)
+    per_ch = []
+    for ch in channels:
+        cid, ch_label = CHANNELS[ch]
+        rows = fetch_3g_channel(cid, ch_label, max_items)
+        if not rows and ch == "headline":
+            rows = fetch_pc_fallback(max_items)
+        per_ch.append(rows)
+
+    out = merge_round_robin(per_ch, max_items)
 
     if task_id == "test":
-        if not items:
+        if not out:
             raise RuntimeError("网易新闻未获取到文章")
-        print(json.dumps({"status": "ok", "message": f"NetEase News verified ({len(items)} items)"}))
+        print(json.dumps({"status": "ok", "message": f"NetEase News verified ({len(out)} items)"}))
         return
 
-    print(json.dumps({"status": "ok", "data": items}, ensure_ascii=False))
+    print(json.dumps({"status": "ok", "data": out}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

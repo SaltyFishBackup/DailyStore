@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T05:39:49Z",
+  "generated_at": "2026-12-18T03:38:50Z",
   "repository": {
     "name": "DailyStore (R18)",
     "description": "R18 adult scrapers and themes for UtopiaDaily",
@@ -12,20 +12,21 @@
       "id": "hanime1",
       "kind": "scraper",
       "name": "Hanime1.me Scraper",
-      "description": "Fetches Hanime1.me releases, tags, studio info, and descriptions via proxy (with optional Cloudflare Cookie)",
-      "version": "0.1.0",
+      "description": "Fetches Hanime1.me releases, tags, studio info, and descriptions (with optional Cloudflare Cookie)",
+      "version": "0.1.1",
       "author": "SaltyFish",
-      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/hanime1-0.1.0.zip",
-      "sha256": "b8c9a0fc30853e8e3e4426f8a1d68767b9158e81f60ce65f86f6dd9175ae920a",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/hanime1-0.1.1.zip",
+      "sha256": "443eca5e6e619ab4b4dc9195b308037a9162002bf826fe176efb9c49acb4b8ef",
       "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/hanime1",
       "name_i18n": {
         "en_US": "Hanime1.me Scraper",
         "zh_CN": "Hanime1.me 动画抓取"
       },
       "description_i18n": {
-        "en_US": "Fetches Hanime1.me releases, tags, studio info, and descriptions via proxy (with optional Cloudflare Cookie)",
-        "zh_CN": "抓取 Hanime1.me 里番、3D动画及视频标签与简介（支持代理与可选 Cloudflare Cookie）"
+        "en_US": "Fetches Hanime1.me releases, tags, studio info, and descriptions (with optional Cloudflare Cookie)",
+        "zh_CN": "抓取 Hanime1.me 里番、3D动画及视频标签与简介（支持可选 Cloudflare Cookie）"
       },
+      "min_core_version": "0.2.4",
       "runtime": "python",
       "has_taxonomy": true,
       "tags": [
@@ -39,20 +40,21 @@
       "id": "javdb",
       "kind": "scraper",
       "name": "JavDB Scraper",
-      "description": "Fetches JavDB rankings, latest releases, and full movie tags, actresses, and studio metadata via proxy",
-      "version": "0.1.0",
+      "description": "Fetches JavDB rankings, latest releases, and full movie tags, actresses, and studio metadata",
+      "version": "0.1.1",
       "author": "SaltyFish",
-      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/javdb-0.1.0.zip",
-      "sha256": "d2eacbb520aab8515a774a01ae93eb47313bc6b7f0d3e3c05e799510cea07cf0",
+      "download_url": "https://raw.githubusercontent.com/SaltyFishBackup/DailyStore/main/packages/javdb-0.1.1.zip",
+      "sha256": "7db3a484d724fba0e849f215265341300ae71d0500a17f4d1dcfcb05f6a729b9",
       "homepage": "https://github.com/SaltyFishBackup/DailyStore/tree/main/scrapers/javdb",
       "name_i18n": {
         "en_US": "JavDB Scraper",
         "zh_CN": "JavDB 影片与标签抓取"
       },
       "description_i18n": {
-        "en_US": "Fetches JavDB rankings, latest releases, and full movie tags, actresses, and studio metadata via proxy",
-        "zh_CN": "抓取 JavDB 排行榜、最新影片及详情页标签、演员、片商与番号信息（支持代理）"
+        "en_US": "Fetches JavDB rankings, latest releases, and full movie tags, actresses, and studio metadata",
+        "zh_CN": "抓取 JavDB 排行榜、最新影片及详情页标签、演员、片商与番号信息"
       },
+      "min_core_version": "0.2.4",
       "runtime": "python",
       "has_taxonomy": true,
       "tags": [

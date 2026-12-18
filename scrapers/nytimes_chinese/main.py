@@ -39,21 +39,21 @@ def as_bool(val, default=True):
     return str(val).strip().lower() in ("true", "1", "yes", "on")
 
 
+def as_list(val):
+    if isinstance(val, list):
+        return [str(x).strip().lower() for x in val if str(x).strip() and str(x).strip().lower() != "all"]
+    if isinstance(val, str) and val.strip() and val.strip().lower() != "all":
+        return [s.strip().lower() for s in val.split(",") if s.strip() and s.strip().lower() != "all"]
+    return []
+
+
 def strip_html(raw):
     if not raw:
         return ""
     return SPACE_RE.sub(" ", html.unescape(TAG_RE.sub(" ", raw))).strip()
 
 
-def build_opener(proxy_url):
-    handlers = []
-    proxy_url = str(proxy_url or "").strip()
-    if proxy_url:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
-    return urllib.request.build_opener(*handlers)
-
-
-def fetch_bytes(opener, url):
+def fetch_bytes(url):
     req = urllib.request.Request(
         url,
         headers={
@@ -62,7 +62,7 @@ def fetch_bytes(opener, url):
             "Accept-Encoding": "gzip, deflate",
         },
     )
-    with opener.open(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read(8 * 1024 * 1024)
         enc = (resp.headers.get("Content-Encoding") or "").lower()
         if "gzip" in enc:
@@ -105,8 +105,14 @@ def normalize_link(raw_url, prefer_mobile):
     ))
 
 
-def fetch_rss(opener, section, prefer_mobile, max_items):
-    raw_xml = fetch_bytes(opener, RSS_URL)
+def matches_sections(raw_link, sections):
+    if not sections:
+        return True
+    return any(f"/{sec}/" in raw_link for sec in sections)
+
+
+def fetch_rss(sections, prefer_mobile, max_items):
+    raw_xml = fetch_bytes(RSS_URL)
     root = ET.fromstring(raw_xml)
     out = []
     for item in root.findall(".//item"):
@@ -114,7 +120,7 @@ def fetch_rss(opener, section, prefer_mobile, max_items):
         raw_link = (item.findtext("link") or "").strip()
         if not title or not raw_link:
             continue
-        if section != "all" and f"/{section}/" not in raw_link:
+        if not matches_sections(raw_link, sections):
             continue
 
         link = normalize_link(raw_link, prefer_mobile)
@@ -162,8 +168,8 @@ def fetch_rss(opener, section, prefer_mobile, max_items):
     return out
 
 
-def fetch_mobile_fallback(opener, section, prefer_mobile, max_items):
-    page_html = fetch_bytes(opener, MOBILE_URL).decode("utf-8", errors="replace")
+def fetch_mobile_fallback(sections, prefer_mobile, max_items):
+    page_html = fetch_bytes(MOBILE_URL).decode("utf-8", errors="replace")
     pattern = re.compile(
         r'<a[^>]+href="(https?://[^"]*cn\.nytimes\.com/[^"]+/202\d[^"]+)"[^>]*>(.*?)</a>',
         re.S,
@@ -172,7 +178,7 @@ def fetch_mobile_fallback(opener, section, prefer_mobile, max_items):
     out = []
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
     for raw_link, inner in pattern.finditer(page_html):
-        if section != "all" and f"/{section}/" not in raw_link:
+        if not matches_sections(raw_link, sections):
             continue
         title = strip_html(inner)
         if len(title) < 6:
@@ -202,18 +208,16 @@ def run():
     inp = json.load(sys.stdin)
     task_id = str(inp.get("task_id") or "").strip()
     cfg = inp.get("config") or {}
-    section = str(cfg.get("section") or "all").strip().lower()
+    sections = as_list(cfg.get("section"))
     prefer_mobile = as_bool(cfg.get("prefer_mobile_link"), True)
-    proxy = str(cfg.get("proxy") or "").strip()
     try:
         max_items = max(1, int(str(cfg.get("max_items") or "25")))
     except ValueError:
         max_items = 25
 
-    opener = build_opener(proxy)
-    items = fetch_rss(opener, section, prefer_mobile, max_items)
-    if not items and section == "all":
-        items = fetch_mobile_fallback(opener, section, prefer_mobile, max_items)
+    items = fetch_rss(sections, prefer_mobile, max_items)
+    if not items:
+        items = fetch_mobile_fallback(sections, prefer_mobile, max_items)
 
     if task_id == "test":
         if not items:

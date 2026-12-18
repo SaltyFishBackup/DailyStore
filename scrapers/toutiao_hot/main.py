@@ -32,15 +32,7 @@ LABEL_NAMES = {
 }
 
 
-def build_opener(proxy_url):
-    handlers = []
-    proxy_url = str(proxy_url or "").strip()
-    if proxy_url:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
-    return urllib.request.build_opener(*handlers)
-
-
-def fetch_json(opener, url):
+def fetch_json(url):
     req = urllib.request.Request(
         url,
         headers={
@@ -51,7 +43,7 @@ def fetch_json(opener, url):
             "Accept-Encoding": "gzip, deflate",
         },
     )
-    with opener.open(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read(4 * 1024 * 1024)
         enc = (resp.headers.get("Content-Encoding") or "").lower()
         if "gzip" in enc:
@@ -91,14 +83,12 @@ def run():
     inp = json.load(sys.stdin)
     task_id = str(inp.get("task_id") or "").strip()
     cfg = inp.get("config") or {}
-    proxy = str(cfg.get("proxy") or "").strip()
     try:
         max_items = max(1, int(str(cfg.get("max_items") or "30")))
     except ValueError:
         max_items = 30
 
-    opener = build_opener(proxy)
-    res = fetch_json(opener, HOT_BOARD_URL)
+    res = fetch_json(HOT_BOARD_URL)
     rows = res.get("data") or []
 
     if task_id == "test":

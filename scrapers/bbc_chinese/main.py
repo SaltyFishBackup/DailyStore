@@ -29,15 +29,7 @@ RSS_URL = "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"
 NEXT_DATA_RE = re.compile(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', re.S)
 
 
-def build_opener(proxy_url):
-    handlers = []
-    proxy_url = str(proxy_url or "").strip()
-    if proxy_url:
-        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
-    return urllib.request.build_opener(*handlers)
-
-
-def fetch_bytes(opener, url):
+def fetch_bytes(url):
     req = urllib.request.Request(
         url,
         headers={
@@ -46,7 +38,7 @@ def fetch_bytes(opener, url):
             "Accept-Encoding": "gzip, deflate",
         },
     )
-    with opener.open(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=20) as resp:
         raw = resp.read(8 * 1024 * 1024)
         enc = (resp.headers.get("Content-Encoding") or "").lower()
         if "gzip" in enc:
@@ -86,8 +78,8 @@ def normalize_bbc_image(raw_url):
     return url.replace("{width}", "800")
 
 
-def fetch_from_homepage(opener, max_items):
-    raw_html = fetch_bytes(opener, PAGE_URL).decode("utf-8", errors="replace")
+def fetch_from_homepage(max_items):
+    raw_html = fetch_bytes(PAGE_URL).decode("utf-8", errors="replace")
     m = NEXT_DATA_RE.search(raw_html)
     if not m:
         return []
@@ -155,8 +147,8 @@ def fetch_from_homepage(opener, max_items):
     return out
 
 
-def fetch_from_rss(opener, max_items):
-    raw_xml = fetch_bytes(opener, RSS_URL)
+def fetch_from_rss(max_items):
+    raw_xml = fetch_bytes(RSS_URL)
     root = ET.fromstring(raw_xml)
     out = []
     for item in root.findall(".//item"):
@@ -188,16 +180,14 @@ def run():
     inp = json.load(sys.stdin)
     task_id = str(inp.get("task_id") or "").strip()
     cfg = inp.get("config") or {}
-    proxy = str(cfg.get("proxy") or "").strip()
     try:
         max_items = max(1, int(str(cfg.get("max_items") or "25")))
     except ValueError:
         max_items = 25
 
-    opener = build_opener(proxy)
-    items = fetch_from_homepage(opener, max_items)
+    items = fetch_from_homepage(max_items)
     if not items:
-        items = fetch_from_rss(opener, max_items)
+        items = fetch_from_rss(max_items)
 
     if task_id == "test":
         if not items:
